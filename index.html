@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WebQuaver</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="drop-overlay" hidden><div>Drop to add songs</div></div>
+
+  <!-- Song select -->
+  <main id="library" class="screen">
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">
+          <i></i><i></i><i></i><i></i>
+        </span>
+        <div>
+          <h1>WebQuaver</h1>
+          <p class="sub">Play your Quaver mapsets in the browser. Unofficial fan project.</p>
+        </div>
+      </div>
+      <div class="actions">
+        <label class="btn">Add .qp files<input id="file-input" type="file" multiple accept=".qp,.zip,.qua,.mp3,.ogg,.wav,.flac,.m4a,.png,.jpg,.jpeg" hidden></label>
+        <label class="btn ghost">Add folder<input id="folder-input" type="file" webkitdirectory multiple hidden></label>
+        <button id="settings-btn" class="btn ghost">Settings</button>
+      </div>
+    </header>
+
+    <section id="empty" class="dropzone">
+      <div class="dz-inner">
+        <div class="dz-icon" aria-hidden="true">⇩</div>
+        <h2>Drag your songs here</h2>
+        <p>Drop <b>.qp</b> mapset files exported from Quaver (in Quaver: right-click a song → <i>Export</i>),
+          or a song folder containing <b>.qua</b> charts and the audio file.</p>
+        <p class="muted">Files stay on your computer. They're saved in this browser so they're still here next time.</p>
+      </div>
+    </section>
+
+    <section id="browser" class="browser" hidden>
+      <div class="list-col">
+        <input id="search" type="search" placeholder="Search songs…" autocomplete="off">
+        <ul id="song-list" class="song-list"></ul>
+        <p class="hint">Tip: drop more files anywhere on the page.</p>
+      </div>
+      <div id="detail" class="detail"></div>
+    </section>
+    <div id="toast" class="toast" hidden></div>
+  </main>
+
+  <!-- Gameplay -->
+  <section id="game" class="screen" hidden>
+    <canvas id="canvas"></canvas>
+    <div id="loading" class="center-msg" hidden>Loading…</div>
+    <div id="pause" class="modal" hidden>
+      <div class="panel">
+        <h2>Paused</h2>
+        <button class="btn" data-act="resume">Resume <kbd>Esc</kbd></button>
+        <button class="btn ghost" data-act="restart">Restart</button>
+        <button class="btn ghost" data-act="quit">Quit to song select</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Results -->
+  <section id="results" class="screen" hidden>
+    <div class="results-card">
+      <div id="res-head"></div>
+      <div class="res-body">
+        <div id="res-grade" class="grade"></div>
+        <div class="res-stats">
+          <div class="big" id="res-score"></div>
+          <div id="res-acc" class="acc"></div>
+          <div id="res-combo" class="muted"></div>
+          <table id="res-table"></table>
+        </div>
+      </div>
+      <div class="res-actions">
+        <button class="btn" id="res-retry">Retry</button>
+        <button class="btn ghost" id="res-back">Back to songs</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Settings -->
+  <div id="settings" class="modal" hidden>
+    <div class="panel wide">
+      <div class="panel-head">
+        <h2>Settings</h2>
+        <button class="icon-btn" data-close aria-label="Close">✕</button>
+      </div>
+      <div class="settings-grid">
+        <label>Scroll speed <output data-for="speed"></output>
+          <input type="range" name="speed" min="5" max="45" step="1"></label>
+        <label>Audio offset (ms) <output data-for="offset"></output>
+          <input type="range" name="offset" min="-200" max="200" step="1">
+          <small>Raise it if you're hitting late, lower it if early.</small></label>
+        <label>Song rate <output data-for="rate"></output>
+          <input type="range" name="rate" min="0.5" max="2" step="0.05">
+          <small>Pitch changes with rate.</small></label>
+        <label>Volume <output data-for="volume"></output>
+          <input type="range" name="volume" min="0" max="1" step="0.05"></label>
+        <label>Background dim <output data-for="dim"></output>
+          <input type="range" name="dim" min="0" max="1" step="0.05"></label>
+        <label>Lane width <output data-for="laneWidth"></output>
+          <input type="range" name="laneWidth" min="50" max="140" step="2"></label>
+        <label class="check"><input type="checkbox" name="downscroll"> Downscroll (notes fall towards the bottom)</label>
+        <label class="check"><input type="checkbox" name="ignoreSv"> Ignore scroll velocity changes</label>
+        <label class="check"><input type="checkbox" name="autoplay"> Autoplay (watch the chart)</label>
+      </div>
+      <h3>Keys</h3>
+      <p class="muted">Click a mode, then press each key from left to right.</p>
+      <div id="keybinds" class="keybinds"></div>
+      <div class="panel-foot">
+        <button id="clear-library" class="btn danger ghost">Remove all saved songs</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
