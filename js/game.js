@@ -340,7 +340,7 @@ export class Game {
     const fieldW = laneW * this.keys;
     const x0 = Math.round((this.w - fieldW) / 2);
     const hitY = s.downscroll === false ? 110 : this.h - 110;
-    return { laneW, fieldW, x0, hitY, noteH: Math.max(14, laneW * 0.32) };
+    return { laneW, fieldW, x0, hitY, noteH: Math.max(14, laneW - 12) }; // ball diameter
   }
 
   draw(t) {
@@ -394,8 +394,9 @@ export class Game {
     for (let lane = 0; lane < this.keys; lane++) {
       const lx = x0 + lane * laneW;
       const c = PALETTE[this.pattern[lane]];
-      roundRect(g, lx + 4, hitY - noteH / 2, laneW - 8, noteH, noteH / 2.4);
-      g.lineWidth = 2;
+      g.beginPath();
+      g.arc(lx + laneW / 2, hitY, noteH / 2 - 1, 0, Math.PI * 2);
+      g.lineWidth = 3;
       g.strokeStyle = this.pressed[lane] ? c : hexA(c, 0.45);
       g.stroke();
       if (this.pressed[lane]) { g.fillStyle = hexA(c, 0.25); g.fill(); }
@@ -429,9 +430,12 @@ export class Game {
           if (bot > -noteH && top < h + noteH) {
             const missed = n.headJudge === MISS;
             g.fillStyle = hexA(c, missed ? 0.15 : n.held ? 0.55 : 0.38);
-            g.fillRect(lx + laneW * 0.18, top, laneW * 0.64, bot - top);
-            // tail cap
-            roundRect(g, lx + laneW * 0.18, yEnd - noteH * 0.2, laneW * 0.64, noteH * 0.4, 4);
+            const bodyW = noteH * 0.6;
+            const bx = lx + laneW / 2 - bodyW / 2;
+            g.fillRect(bx, top, bodyW, bot - top);
+            // rounded tail end
+            g.beginPath();
+            g.arc(lx + laneW / 2, yEnd, bodyW / 2, 0, Math.PI * 2);
             g.fillStyle = hexA(c, missed ? 0.25 : 0.8);
             g.fill();
           }
@@ -544,26 +548,22 @@ function judgeFor(absErr, scale) {
 }
 
 function drawNote(g, lx, y, laneW, noteH, c, missed) {
-  const x = lx + 4;
-  const nw = laneW - 8;
-  roundRect(g, x, y - noteH / 2, nw, noteH, noteH / 2.4);
-  const grad = g.createLinearGradient(0, y - noteH / 2, 0, y + noteH / 2);
-  grad.addColorStop(0, missed ? hexA(c, 0.25) : '#ffffff');
-  grad.addColorStop(0.35, missed ? hexA(c, 0.25) : c);
-  grad.addColorStop(1, missed ? hexA(c, 0.15) : hexA(c, 0.75));
+  // Notes are glossy balls centred in their lane.
+  const cx = lx + laneW / 2;
+  const r = noteH / 2;
+  g.beginPath();
+  g.arc(cx, y, r, 0, Math.PI * 2);
+  const grad = g.createRadialGradient(cx - r * 0.35, y - r * 0.4, r * 0.08, cx, y, r);
+  grad.addColorStop(0, missed ? hexA(c, 0.3) : '#ffffff');
+  grad.addColorStop(0.3, missed ? hexA(c, 0.25) : c);
+  grad.addColorStop(1, missed ? hexA(c, 0.12) : hexA(c, 0.7));
   g.fillStyle = grad;
   g.fill();
-}
-
-function roundRect(g, x, y, w, h, r) {
-  r = Math.min(r, w / 2, h / 2);
-  g.beginPath();
-  g.moveTo(x + r, y);
-  g.arcTo(x + w, y, x + w, y + h, r);
-  g.arcTo(x + w, y + h, x, y + h, r);
-  g.arcTo(x, y + h, x, y, r);
-  g.arcTo(x, y, x + w, y, r);
-  g.closePath();
+  if (!missed) {
+    g.lineWidth = 2;
+    g.strokeStyle = 'rgba(255,255,255,0.35)';
+    g.stroke();
+  }
 }
 
 function hexA(hex, a) {
